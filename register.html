@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Note UI</title>
+  <link rel="stylesheet" href="/assets/css/note-ui.css" />
+</head>
+<body class="loading" data-page="home">
+  <div id="page-loader">
+    <div class="loader-spin"></div>
+  </div>
+
+  <main id="page-wrap" class="app-shell">
+    <header class="topbar card">
+      <a class="brand" href="/" data-route="home">Note UI</a>
+      <nav class="nav-links">
+        <a data-nav="home" href="/">Главная</a>
+        <a data-nav="create-note" href="/create-note">Создать заметку</a>
+        <a data-nav="profile" href="/profile">Профиль</a>
+      </nav>
+      <div class="auth-actions">
+        <a id="headerLoginLink" data-nav="login" class="btn ghost" href="/login">Вход</a>
+        <a id="headerRegisterLink" data-nav="register" class="btn ghost" href="/register">Регистрация</a>
+        <button id="headerLogoutBtn" class="btn danger" type="button" hidden>Выйти</button>
+      </div>
+    </header>
+
+    <section id="flash" class="flash" hidden></section>
+    <div id="appView"></div>
+  </main>
+
+  <script>
+    window.__NOTE_UI_API_BASE__ = '%VITE_API_BASE%';
+  </script>
+  <script>
+    window.__NOTE_UI_STARTED__ = false;
+    window.addEventListener('error', function (event) {
+      window.__NOTE_UI_BOOT_ERROR__ = event.message || 'Ошибка запуска интерфейса';
+    });
+    window.addEventListener('unhandledrejection', function (event) {
+      window.__NOTE_UI_BOOT_ERROR__ = event.reason && event.reason.message ? event.reason.message : 'Ошибка запуска интерфейса';
+    });
+    window.setTimeout(function () {
+      if (window.__NOTE_UI_STARTED__) {
+        return;
+      }
+      document.body.classList.remove('loading');
+      document.body.classList.add('loaded');
+      var flash = document.getElementById('flash');
+      if (flash) {
+        flash.hidden = false;
+        flash.className = 'flash is-danger';
+        flash.textContent = window.__NOTE_UI_BOOT_ERROR__ || 'Не удалось запустить интерфейс. Обновите страницу без кеша.';
+      }
+    }, 1200);
+  </script>
+  <script type="module" src="/assets/js/app.js?v=telegram-manual-ui-1"></script>
+</body>
+</html>
